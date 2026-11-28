@@ -13,6 +13,8 @@ Create or append a Markdown note from an ordinary ChatGPT conversation on iPhone
 3. If the page stays open, tap **Open in Obsidian**. If the in-app browser blocks the handoff, open the bridge page in Safari and use the button there.
 4. You can also tap **Copy Obsidian URI** and paste the URI into Safari’s address bar. If clipboard access is blocked, the page selects the URI for manual copying.
 
+The bridge asks the browser to close its page if it goes into the background shortly after an open attempt. Safari or the ChatGPT in-app browser may keep the page open.
+
 Open the resulting note in Obsidian and wait for iCloud to sync it. On the Mac, check the same vault and file path. ChatGPT needs no vault integration.
 
 ## Link format

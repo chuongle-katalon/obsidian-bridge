@@ -10,8 +10,22 @@ const copyField = document.querySelector("#uri");
 const warning = document.querySelector("#length-warning");
 const preview = document.querySelector("#preview");
 const content = document.querySelector("#content");
+const handoffWindowMs = 8_000;
 let launchTimer;
+let closeAfterHandoffUntil = 0;
 let currentNote;
+
+function expectHandoff() {
+  closeAfterHandoffUntil = performance.now() + handoffWindowMs;
+}
+
+// Browsers expose the page becoming hidden, but provide no app-launch receipt.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) return;
+  const recentlyLaunched = performance.now() < closeAfterHandoffUntil;
+  closeAfterHandoffUntil = 0;
+  if (recentlyLaunched) window.close();
+});
 
 function launchHint(mode) {
   return mode === "append"
@@ -21,6 +35,7 @@ function launchHint(mode) {
 
 function render(autoLaunch) {
   clearTimeout(launchTimer);
+  closeAfterHandoffUntil = 0;
   copyField.hidden = true;
   copyField.value = "";
   preview.open = false;
@@ -57,9 +72,12 @@ function render(autoLaunch) {
 
   if (autoLaunch) {
     launchTimer = setTimeout(() => {
+      if (document.hidden) return;
       try {
+        expectHandoff();
         location.assign(uri);
       } catch {
+        closeAfterHandoffUntil = 0;
         notice.textContent = "Tap Open in Obsidian or copy the URI and paste it into Safari.";
       }
     }, 120);
@@ -68,11 +86,16 @@ function render(autoLaunch) {
 
 openButton.addEventListener("click", () => {
   clearTimeout(launchTimer);
-  if (currentNote) notice.textContent = launchHint(currentNote.mode);
+  if (currentNote) {
+    expectHandoff();
+    notice.textContent = launchHint(currentNote.mode);
+  }
 });
 
 copyButton.addEventListener("click", async () => {
   if (!currentNote) return;
+  clearTimeout(launchTimer);
+  closeAfterHandoffUntil = 0;
   const selectedNote = currentNote;
   try {
     await navigator.clipboard.writeText(selectedNote.uri);
