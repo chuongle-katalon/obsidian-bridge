@@ -1,0 +1,119 @@
+:root {
+  color-scheme: light dark;
+  --background: #f7f5f9;
+  --surface: #fff;
+  --text: #211929;
+  --muted: #5c5066;
+  --line: #d9d0df;
+  --accent: #6639a0;
+  --on-accent: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #18131e;
+    --surface: #231a2a;
+    --text: #f4edf9;
+    --muted: #c1b4cb;
+    --line: #4e405a;
+    --accent: #d2b5ff;
+    --on-accent: #241134;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+}
+
+main {
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: max(2rem, env(safe-area-inset-top)) 1.25rem
+    max(2rem, env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: .3rem 0 .45rem;
+  font-size: clamp(1.7rem, 6vw, 2.5rem);
+  line-height: 1.15;
+}
+
+p {
+  margin: .5rem 0 1rem;
+  line-height: 1.5;
+}
+
+.app-name, .secondary, #notice { color: var(--muted); }
+.app-name { font-weight: 650; }
+
+.actions {
+  display: grid;
+  gap: .65rem;
+  margin: 1rem 0;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  min-height: 3.1rem;
+  width: 100%;
+  padding: .7rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+details, textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+}
+
+summary {
+  min-height: 3rem;
+  padding: .75rem 1rem;
+  cursor: pointer;
+}
+
+pre, textarea {
+  color: var(--text);
+  font: 1rem/1.5 ui-monospace, Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  margin: 0;
+  padding: 0 1rem 1rem;
+}
+
+textarea {
+  min-height: 6rem;
+  margin: 0 0 1rem;
+  padding: .75rem;
+}
