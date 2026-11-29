@@ -6,6 +6,7 @@ const notice = document.querySelector("#notice");
 const note = document.querySelector("#note");
 const openButton = document.querySelector("#open");
 const copyButton = document.querySelector("#copy");
+const clipboardHint = document.querySelector("#clipboard-hint");
 const copyField = document.querySelector("#uri");
 const warning = document.querySelector("#length-warning");
 const preview = document.querySelector("#preview");
@@ -55,7 +56,7 @@ function render(autoLaunch) {
     return;
   }
 
-  const { title: noteTitle, vault, file, mode, uri, isLong } = currentNote;
+  const { title: noteTitle, vault, file, mode, clipboard, uri, isLong } = currentNote;
   title.textContent = noteTitle;
   const locationLabel = vault ?? "Current or last opened vault";
   destination.textContent = [
@@ -64,7 +65,10 @@ function render(autoLaunch) {
     file,
   ].filter(Boolean).join(" · ");
   destination.hidden = false;
-  content.textContent = currentNote.content || "(Empty note)";
+  clipboardHint.hidden = !clipboard;
+  preview.hidden = clipboard;
+  copyButton.hidden = clipboard;
+  content.textContent = clipboard ? "" : currentNote.content || "(Empty note)";
   openButton.href = uri;
   warning.hidden = !isLong;
   notice.textContent = launchHint(mode);
@@ -78,7 +82,9 @@ function render(autoLaunch) {
         location.assign(uri);
       } catch {
         closeAfterHandoffUntil = 0;
-        notice.textContent = "Tap Open in Obsidian or copy the URI and paste it into Safari.";
+        notice.textContent = clipboard
+          ? "Open this bridge page in Safari, then tap Open in Obsidian."
+          : "Tap Open in Obsidian or copy the URI and paste it into Safari.";
       }
     }, 120);
   }
@@ -93,7 +99,7 @@ openButton.addEventListener("click", () => {
 });
 
 copyButton.addEventListener("click", async () => {
-  if (!currentNote) return;
+  if (!currentNote || currentNote.clipboard) return;
   clearTimeout(launchTimer);
   closeAfterHandoffUntil = 0;
   const selectedNote = currentNote;

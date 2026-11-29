@@ -98,3 +98,53 @@ test("warns on long encoded links without silently truncating", () => {
   assert.equal(queryOf(note).get("content"), text);
   assert.equal(from({ name: "Short", content: "Hello" }).isLong, false);
 });
+
+test("creates a short clipboard URI without content", () => {
+  const note = buildNote("#file=Kaijan%2FNote.md&clipboard=true");
+  assert.equal(note.uri, "obsidian://new?file=Kaijan%2FNote.md&clipboard=true");
+  assert.equal(note.title, "Note");
+  assert.equal(note.clipboard, true);
+  assert.equal(note.isLong, false);
+  assert.equal(queryOf(note).has("content"), false);
+});
+
+test("clipboard mode preserves Unicode filenames, folders and vault names", () => {
+  const file = "Ghi chú/Thiết kế + 日本語 🧪.md";
+  const vault = "Công việc";
+  const note = from({ vault, file, clipboard: "true" });
+  assert.equal(note.title, "Thiết kế + 日本語 🧪");
+  assert.equal(queryOf(note).get("file"), file);
+  assert.equal(queryOf(note).get("vault"), vault);
+  assert.equal(queryOf(note).get("clipboard"), "true");
+});
+
+test("clipboard mode supports explicit append without overwrite", () => {
+  const note = buildNote("#file=Kaijan%2FNote.md&clipboard=true&mode=append");
+  assert.equal(note.uri, "obsidian://new?file=Kaijan%2FNote.md&clipboard=true&append=true");
+  assert.equal(note.mode, "append");
+  assert.equal(queryOf(note).has("overwrite"), false);
+});
+
+test("rejects malformed clipboard links and mixed content sources", () => {
+  for (const input of [
+    "#file=Note.md&clipboard=false",
+    "#file=Note.md&clipboard=1",
+    "#file=Note.md&clipboard=",
+    "#file=Note.md&clipboard=true&clipboard=true",
+    "#file=Note.md&clipboard=true&content=",
+    "#clipboard=true",
+    "#file=%2FNote.md&clipboard=true",
+    "#file=Kaijan%2F..%2FNote.md&clipboard=true",
+    "#file=Kaijan%2FNote.md&clipboard=true&mode=overwrite",
+  ]) {
+    assert.throws(() => buildNote(input), Error, input);
+  }
+});
+
+test("existing inline create and append links keep their exact URIs", () => {
+  const note = buildNote("#name=Demo&content=Hello%20from%20ChatGPT");
+  assert.equal(note.clipboard, false);
+  assert.equal(note.uri, "obsidian://new?name=Demo&content=Hello%20from%20ChatGPT");
+  const append = buildNote("#file=Kaijan%2FNote.md&content=Line%0A%23%20Heading&mode=append");
+  assert.equal(append.uri, "obsidian://new?file=Kaijan%2FNote.md&content=Line%0A%23%20Heading&append=true");
+});

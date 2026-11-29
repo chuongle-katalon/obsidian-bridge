@@ -1,4 +1,4 @@
-const allowedKeys = new Set(["vault", "name", "file", "content", "mode"]);
+const allowedKeys = new Set(["vault", "name", "file", "content", "mode", "clipboard"]);
 const invalidPathCharacter = /[\\:\x00-\x1f\x7f]/u;
 
 // A warning, because the browser, ChatGPT and the OS have different limits.
@@ -57,6 +57,7 @@ export function buildNote(fragment) {
   const file = params.get("file");
   const name = params.get("name");
   const content = params.get("content");
+  const clipboard = params.get("clipboard") === "true";
 
   if (mode !== "create" && mode !== "append") {
     throw new Error("Mode must be create or append.");
@@ -64,7 +65,13 @@ export function buildNote(fragment) {
   if (vault !== undefined && (!vault.trim() || /[\x00-\x1f\x7f]/u.test(vault))) {
     throw new Error("Use a valid vault name.");
   }
-  if (content === undefined || content.includes("\0")) {
+  if (params.has("clipboard") && !clipboard) {
+    throw new Error("Clipboard mode requires clipboard=true.");
+  }
+  if (clipboard && content !== undefined) {
+    throw new Error("Use either clipboard=true or content.");
+  }
+  if (!clipboard && (content === undefined || content.includes("\0"))) {
     throw new Error("Provide valid note content. Use content= for an empty note.");
   }
 
@@ -86,7 +93,8 @@ export function buildNote(fragment) {
   }
 
   const destination = file === undefined ? ["name", name] : ["file", file];
-  const uriParams = [destination, ["content", content]];
+  const source = clipboard ? ["clipboard", "true"] : ["content", content];
+  const uriParams = [destination, source];
   if (vault !== undefined) uriParams.unshift(["vault", vault]);
   if (mode === "append") uriParams.push(["append", "true"]);
 
@@ -97,6 +105,7 @@ export function buildNote(fragment) {
     vault,
     file,
     mode,
+    clipboard,
     content,
     uri,
     isLong: Math.max(fragment.length, uri.length) > longLinkLength,
